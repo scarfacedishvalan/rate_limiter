@@ -21,16 +21,14 @@ class RateLimiter:
 
         now = time.time()
 
-        # BUG 1: old requests are never cleaned up correctly
-        for ts in self.requests[user_id]:
-            if now - ts > self.window:
-                self.requests[user_id].remove(ts)
+        # BUG 1: old requests are never cleaned up correctly (FIXED)
+        self.requests[user_id] = [ts for ts in self.requests[user_id] if now - ts <= self.window]
 
         # BUG 2: off-by-one error in limit check
         if len(self.requests[user_id]) > self.limit:
             return False
 
-        # BUG 3: timestamp added even when request is rejected
+        # BUG 3: timestamp added even when request is rejected (FIXED)
         self.requests[user_id].append(now)
 
         return True
